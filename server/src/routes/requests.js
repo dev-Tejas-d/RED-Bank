@@ -12,6 +12,7 @@ import {
 } from '../config/mailer.js';
 import {
   createEmailOtpRecord,
+  getClientBaseUrl,
   isValidEmail,
   OTP_TTL_SECONDS,
   requireEmailSession,
@@ -121,7 +122,7 @@ router.post('/', async (req, res, next) => {
       trackingToken,
     });
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getClientBaseUrl();
     const respondUrl = `${clientUrl}/respond/${responseToken}`;
     const trackingUrl = `${clientUrl}/track`;
 
@@ -245,7 +246,7 @@ router.post('/respond/:responseToken', async (req, res, next) => {
     await bloodRequest.save();
 
     const donor = bloodRequest.donorId;
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getClientBaseUrl();
     const trackingUrl = `${clientUrl}/track`;
 
     if (decision === 'accepted' && donor) {
@@ -452,7 +453,7 @@ router.post('/:requestId/approve-donation', requireEmailSession('track'), async 
         requestId: updatedRequest._id,
       });
 
-      const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+      const clientUrl = getClientBaseUrl();
       const rewardsUrl = `${clientUrl}/rewards`;
       const emailContent = buildRewardCreditedEmail({
         donorName: donor.name,

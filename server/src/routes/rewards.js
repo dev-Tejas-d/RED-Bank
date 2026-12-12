@@ -11,6 +11,7 @@ import {
 } from '../config/mailer.js';
 import {
   createEmailOtpRecord,
+  getClientBaseUrl,
   isValidEmail,
   OTP_TTL_SECONDS,
   requireEmailSession,
@@ -265,7 +266,7 @@ router.post('/claim-donation/:requestId', requireEmailSession('rewards'), async 
       });
     }
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getClientBaseUrl();
     const trackUrl = `${clientUrl}/track`;
     const emailContent = buildDonationClaimEmail({
       requesterName: bloodRequest.requesterName,

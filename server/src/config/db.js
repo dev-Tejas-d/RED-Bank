@@ -9,7 +9,10 @@ let memoryServer = null;
  */
 export async function connectDatabase() {
   const uri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/redbank';
-  const allowFallback = process.env.ALLOW_MEMORY_DB_FALLBACK !== 'false';
+  const allowFallback =
+    process.env.NODE_ENV === 'production'
+      ? process.env.ALLOW_MEMORY_DB_FALLBACK === 'true'
+      : process.env.ALLOW_MEMORY_DB_FALLBACK !== 'false';
 
   try {
     await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });

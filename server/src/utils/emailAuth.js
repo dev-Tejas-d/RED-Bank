@@ -4,6 +4,10 @@ import { EmailOtp } from '../models/EmailOtp.js';
 export const OTP_TTL_SECONDS = 60;
 const SESSION_TTL_SECONDS = 60 * 60; // 1 hour
 
+export function getClientBaseUrl() {
+  return (process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/+$/, '');
+}
+
 function getSessionSecret() {
   return (
     process.env.SESSION_SECRET ||
