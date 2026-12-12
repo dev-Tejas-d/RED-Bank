@@ -11,9 +11,15 @@ async function request(path, options = {}) {
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.error || `Request failed with status ${res.status}`);
+    const err = new Error(data.error || `Request failed with status ${res.status}`);
+    err.status = res.status;
+    throw err;
   }
   return data;
+}
+
+function authHeaders(sessionToken) {
+  return sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {};
 }
 
 export const api = {
@@ -56,7 +62,56 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ decision }),
     }),
-  trackRequest: (trackingToken) => request(`/requests/track/${trackingToken}`),
+
+  // OTP-protected Request Tracking
+  sendTrackOtp: (email) =>
+    request('/requests/track/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  verifyTrackOtp: (email, otp) =>
+    request('/requests/track/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp }),
+    }),
+  getMyRequests: (sessionToken) =>
+    request('/requests/my-requests', {
+      headers: authHeaders(sessionToken),
+    }),
+  approveDonation: (requestId, sessionToken) =>
+    request(`/requests/${requestId}/approve-donation`, {
+      method: 'POST',
+      headers: authHeaders(sessionToken),
+    }),
+
+  // OTP-protected Donor Rewards
+  getRewardsCatalog: () => request('/rewards/catalog'),
+  sendRewardsOtp: (email) =>
+    request('/rewards/send-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+  verifyRewardsOtp: (email, otp) =>
+    request('/rewards/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email, otp }),
+    }),
+  getRewardsDashboard: (sessionToken) =>
+    request('/rewards/dashboard', {
+      headers: authHeaders(sessionToken),
+    }),
+  claimDonation: (requestId, sessionToken) =>
+    request(`/rewards/claim-donation/${requestId}`, {
+      method: 'POST',
+      headers: authHeaders(sessionToken),
+    }),
+  redeemReward: ({ catalogId, upiId }, sessionToken) =>
+    request('/rewards/redeem', {
+      method: 'POST',
+      headers: authHeaders(sessionToken),
+      body: JSON.stringify({ catalogId, upiId }),
+    }),
+
   getDevStatus: () => request('/dev/status'),
   getDemoOutbox: () => request('/dev/outbox'),
   clearDemoOutbox: () => request('/dev/outbox', { method: 'DELETE' }),

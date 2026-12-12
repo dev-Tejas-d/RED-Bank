@@ -186,7 +186,11 @@ export function DemoOutboxDrawer() {
                       >
                         <ExternalLink size={14} />
                         <span>
-                          {email.meta.type === 'blood_request' ? 'Open Donor Yes/No Link' : 'Open Request Tracker'}
+                          {email.meta.type === 'blood_request'
+                            ? 'Open Donor Yes/No Link'
+                            : email.meta.type === 'reward_credited'
+                              ? 'Open Donor Rewards'
+                              : 'Open Request Tracker'}
                         </span>
                       </button>
                     )}

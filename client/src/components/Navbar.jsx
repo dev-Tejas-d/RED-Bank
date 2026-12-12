@@ -39,6 +39,9 @@ export function Navbar() {
             <NavLink to="/track" onClick={() => setMenuOpen(false)}>
               Track Request
             </NavLink>
+            <NavLink to="/rewards" onClick={() => setMenuOpen(false)}>
+              Rewards
+            </NavLink>
           </nav>
 
           {/* Right: Become a Donor + Need Blood CTA Buttons */}

@@ -34,6 +34,7 @@ export function Footer() {
           <Link to="/become-donor">Become a donor</Link>
           <Link to="/need-blood">Need blood</Link>
           <Link to="/track">Track request</Link>
+          <Link to="/rewards">Donor rewards</Link>
         </div>
 
         <div className="footer-note">

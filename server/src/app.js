@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import donorsRouter from './routes/donors.js';
 import requestsRouter from './routes/requests.js';
+import rewardsRouter from './routes/rewards.js';
 import devRouter from './routes/dev.js';
 
 export function createApp() {
@@ -21,6 +22,7 @@ export function createApp() {
 
   app.use('/api/donors', donorsRouter);
   app.use('/api/requests', requestsRouter);
+  app.use('/api/rewards', rewardsRouter);
   app.use('/api/dev', devRouter);
 
   // Error handler

@@ -56,7 +56,7 @@ const bloodRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['pending', 'accepted', 'declined'],
+      enum: ['pending', 'accepted', 'declined', 'claim_pending', 'completed'],
       default: 'pending',
       index: true,
     },
@@ -75,6 +75,18 @@ const bloodRequestSchema = new mongoose.Schema(
     respondedAt: {
       type: Date,
       default: null,
+    },
+    donationClaimedAt: {
+      type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    rewardPointsAwarded: {
+      type: Number,
+      default: 0,
     },
   },
   {

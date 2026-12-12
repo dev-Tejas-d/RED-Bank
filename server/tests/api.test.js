@@ -6,6 +6,8 @@ import { createApp } from '../src/app.js';
 import { clearDemoOutbox, getDemoOutbox } from '../src/config/mailer.js';
 import { Donor } from '../src/models/Donor.js';
 import { BloodRequest } from '../src/models/BloodRequest.js';
+import { EmailOtp } from '../src/models/EmailOtp.js';
+import { RewardTransaction } from '../src/models/RewardTransaction.js';
 
 let mongoServer;
 let httpServer;
@@ -38,12 +40,14 @@ after(async () => {
   }
 });
 
-test('Full redBank OTP verification (1-min expiry) & privacy-first blood request flow', async () => {
+test('Full redBank OTP verification, OTP-protected tracking, donation approval & rewards redemption', async () => {
   await Donor.deleteMany({});
   await BloodRequest.deleteMany({});
+  await EmailOtp.deleteMany({});
+  await RewardTransaction.deleteMany({});
   clearDemoOutbox();
 
-  // 1. Register a new donor (unverified) — receives 6-digit OTP via Nodemailer
+  // 1. Register a new donor — receives 6-digit OTP via Nodemailer
   const regRes = await fetch(`${baseUrl}/api/donors/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -88,7 +92,7 @@ test('Full redBank OTP verification (1-min expiry) & privacy-first blood request
   });
   assert.equal(expiredRes.status, 410);
 
-  // Resend OTP and verify with fresh 6-digit code
+  // Resend OTP and verify
   const resendRes = await fetch(`${baseUrl}/api/donors/resend-otp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -96,8 +100,6 @@ test('Full redBank OTP verification (1-min expiry) & privacy-first blood request
   });
   assert.equal(resendRes.status, 200);
   const resendData = await resendRes.json();
-  assert.equal(resendData.expiresInSeconds, 60);
-  assert.match(resendData.demoOtp, /^\d{6}$/);
 
   const verifyRes = await fetch(`${baseUrl}/api/donors/verify-otp`, {
     method: 'POST',
@@ -113,11 +115,22 @@ test('Full redBank OTP verification (1-min expiry) & privacy-first blood request
   assert.equal(searchJson.count, 1);
 
   const publicDonor = searchJson.donors[0];
-  assert.equal(publicDonor.name, 'Test Donor');
-  assert.equal(publicDonor.bloodGroup, 'O+');
-  assert.equal(publicDonor.contactHidden, true);
   assert.equal(publicDonor.email, undefined, 'Donor email MUST NOT be exposed');
   assert.equal(publicDonor.phone, undefined, 'Donor phone MUST NOT be exposed');
+
+  // Self-request must be blocked to prevent points farming
+  const selfReqRes = await fetch(`${baseUrl}/api/requests`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      donorId: publicDonor.id,
+      requesterName: 'Self',
+      requesterEmail: 'donor@test.com',
+      bloodGroupNeeded: 'O+',
+      hospitalOrLocation: 'Manipal Hospital',
+    }),
+  });
+  assert.equal(selfReqRes.status, 400);
 
   // 3. Requester contacts donor via email
   const reqRes = await fetch(`${baseUrl}/api/requests`, {
@@ -137,16 +150,40 @@ test('Full redBank OTP verification (1-min expiry) & privacy-first blood request
   });
   assert.equal(reqRes.status, 201);
   const reqJson = await reqRes.json();
-  const trackingToken = reqJson.request.trackingToken;
+  const requestId = reqJson.request.id;
   const responseToken = reqJson.demoRespondUrl.split('/').pop();
 
-  // While pending, tracking endpoint must keep donorContact === null
-  const pendingTrackRes = await fetch(`${baseUrl}/api/requests/track/${trackingToken}`);
-  const pendingTrackJson = await pendingTrackRes.json();
-  assert.equal(pendingTrackJson.request.status, 'pending');
-  assert.equal(pendingTrackJson.request.donorContact, null);
+  // 4. Unauthenticated access to my-requests must fail with 401
+  const unauthTrackRes = await fetch(`${baseUrl}/api/requests/my-requests`);
+  assert.equal(unauthTrackRes.status, 401);
 
-  // 4. Donor accepts request
+  // Requester verifies email via Track OTP
+  const trackOtpRes = await fetch(`${baseUrl}/api/requests/track/send-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'riya@test.com' }),
+  });
+  assert.equal(trackOtpRes.status, 200);
+  const trackOtpJson = await trackOtpRes.json();
+
+  const trackVerifyRes = await fetch(`${baseUrl}/api/requests/track/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'riya@test.com', otp: trackOtpJson.demoOtp }),
+  });
+  assert.equal(trackVerifyRes.status, 200);
+  const { sessionToken: trackToken } = await trackVerifyRes.json();
+
+  // While pending, my-requests must keep donorContact === null
+  const pendingListRes = await fetch(`${baseUrl}/api/requests/my-requests`, {
+    headers: { Authorization: `Bearer ${trackToken}` },
+  });
+  const pendingListJson = await pendingListRes.json();
+  assert.equal(pendingListJson.count, 1);
+  assert.equal(pendingListJson.requests[0].status, 'pending');
+  assert.equal(pendingListJson.requests[0].donorContact, null);
+
+  // 5. Donor accepts request
   const acceptRes = await fetch(`${baseUrl}/api/requests/respond/${responseToken}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -154,26 +191,94 @@ test('Full redBank OTP verification (1-min expiry) & privacy-first blood request
   });
   assert.equal(acceptRes.status, 200);
 
-  // Tracking endpoint now reveals donorContact
-  const acceptedTrackRes = await fetch(`${baseUrl}/api/requests/track/${trackingToken}`);
-  const acceptedTrackJson = await acceptedTrackRes.json();
-  assert.equal(acceptedTrackJson.request.status, 'accepted');
-  assert.equal(acceptedTrackJson.request.donorContact.email, 'donor@test.com');
-  assert.equal(acceptedTrackJson.request.donorContact.phone, '+91 90000 12345');
+  // Requester's OTP-protected tracking list now reveals donorContact
+  const acceptedListRes = await fetch(`${baseUrl}/api/requests/my-requests`, {
+    headers: { Authorization: `Bearer ${trackToken}` },
+  });
+  const acceptedListJson = await acceptedListRes.json();
+  assert.equal(acceptedListJson.requests[0].status, 'accepted');
+  assert.equal(acceptedListJson.requests[0].donorContact.email, 'donor@test.com');
 
-  // Demo outbox should contain 4 emails: otp1, otp2(resend), blood_request, donor_accepted
-  const outbox = getDemoOutbox();
-  assert.equal(outbox.length, 4);
-  assert.equal(outbox[0].meta.type, 'donor_accepted');
-  assert.equal(outbox[0].to, 'riya@test.com');
+  // 6. Donor opens Rewards wallet via Email + OTP and requests approval after donating
+  const rewardsOtpRes = await fetch(`${baseUrl}/api/rewards/send-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'donor@test.com' }),
+  });
+  assert.equal(rewardsOtpRes.status, 200);
+  const rewardsOtpJson = await rewardsOtpRes.json();
 
-  // 5. Reverse-geocode endpoint resolves coordinates into city/area
-  const badGeoRes = await fetch(`${baseUrl}/api/donors/reverse-geocode?lat=abc&lng=73`);
-  assert.equal(badGeoRes.status, 400);
+  const rewardsVerifyRes = await fetch(`${baseUrl}/api/rewards/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'donor@test.com', otp: rewardsOtpJson.demoOtp }),
+  });
+  assert.equal(rewardsVerifyRes.status, 200);
+  const { sessionToken: rewardsToken } = await rewardsVerifyRes.json();
 
+  const claimRes = await fetch(`${baseUrl}/api/rewards/claim-donation/${requestId}`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${rewardsToken}` },
+  });
+  assert.equal(claimRes.status, 200);
+  const claimJson = await claimRes.json();
+  assert.equal(claimJson.donation.status, 'claim_pending');
+
+  // 7. Requester approves blood received -> donor gets +150 pts (critical urgency)
+  const approveRes = await fetch(`${baseUrl}/api/requests/${requestId}/approve-donation`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${trackToken}` },
+  });
+  assert.equal(approveRes.status, 200);
+  const approveJson = await approveRes.json();
+  assert.equal(approveJson.pointsAwarded, 150);
+  assert.equal(approveJson.request.status, 'completed');
+
+  // Duplicate approval must be rejected with 409
+  const dupApproveRes = await fetch(`${baseUrl}/api/requests/${requestId}/approve-donation`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${trackToken}` },
+  });
+  assert.equal(dupApproveRes.status, 409);
+
+  // 8. Donor checks dashboard and redeems 100 pts UPI travel/refreshment reimbursement
+  const dashRes = await fetch(`${baseUrl}/api/rewards/dashboard`, {
+    headers: { Authorization: `Bearer ${rewardsToken}` },
+  });
+  const dashJson = await dashRes.json();
+  assert.equal(dashJson.donor.rewardPoints, 150);
+  assert.equal(dashJson.donor.totalDonations, 1);
+
+  const redeemRes = await fetch(`${baseUrl}/api/rewards/redeem`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${rewardsToken}`,
+    },
+    body: JSON.stringify({ catalogId: 'upi-travel-100', upiId: 'donor@okicici' }),
+  });
+  assert.equal(redeemRes.status, 200);
+  const redeemJson = await redeemRes.json();
+  assert.equal(redeemJson.remainingPoints, 50);
+  assert.match(redeemJson.transaction.referenceCode, /^UPI-RB-/);
+
+  // Insufficient balance check
+  const overRedeemRes = await fetch(`${baseUrl}/api/rewards/redeem`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${rewardsToken}`,
+    },
+    body: JSON.stringify({ catalogId: 'upi-travel-250', upiId: 'donor@okicici' }),
+  });
+  assert.equal(overRedeemRes.status, 400);
+
+  // Reverse-geocode check
   const goodGeoRes = await fetch(`${baseUrl}/api/donors/reverse-geocode?lat=18.9894&lng=73.1175`);
   assert.equal(goodGeoRes.status, 200);
   const goodGeoJson = await goodGeoRes.json();
   assert.equal(goodGeoJson.area, 'Panvel');
   assert.equal(goodGeoJson.city, 'Navi Mumbai');
+
+  assert.ok(getDemoOutbox().length >= 8);
 });

@@ -240,8 +240,11 @@ export function NeedBloodPage() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Link to={`/track/${requestResult.request.trackingToken}`} className="btn btn-sm btn-success">
-              Track Status
+            <Link
+              to={`/track?email=${encodeURIComponent(requestResult.request.requesterEmail || '')}`}
+              className="btn btn-sm btn-success"
+            >
+              Track Requests (OTP)
             </Link>
             {requestResult.demoRespondUrl && (
               <button
@@ -327,6 +330,11 @@ export function NeedBloodPage() {
                   >
                     <Clock size={13} /> {donor.availabilityStatus === 'available' ? 'Available Now' : 'Busy / Check'}
                   </span>
+                  {donor.totalDonations > 0 && (
+                    <span className="badge badge-crimson">
+                      ★ {donor.tier} ({donor.totalDonations})
+                    </span>
+                  )}
                 </div>
 
                 <div className="privacy-box">

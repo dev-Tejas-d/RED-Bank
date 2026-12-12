@@ -1309,8 +1309,45 @@ textarea {
   overflow: hidden;
 }
 
+/* Rewards Wallet Banner */
+.wallet-banner {
+  background: var(--navy);
+  color: #fff;
+  border-radius: 18px;
+  padding: 28px 30px;
+  margin-bottom: 26px;
+  display: grid;
+  grid-template-columns: 1.4fr repeat(2, auto);
+  gap: 24px;
+  align-items: center;
+}
+
+.wallet-balance {
+  border-left: 1px solid #ffffff26;
+  padding-left: 24px;
+}
+
+.wallet-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+
 /* Responsive */
 @media (max-width: 960px) {
+  .wallet-banner {
+    grid-template-columns: 1fr;
+  }
+  .wallet-balance {
+    border-left: 0;
+    border-top: 1px solid #ffffff26;
+    padding-left: 0;
+    padding-top: 16px;
+  }
+  .wallet-actions {
+    align-items: flex-start;
+  }
   .main-nav {
     gap: 16px;
   }

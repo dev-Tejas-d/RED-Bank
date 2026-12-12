@@ -237,8 +237,106 @@ export function buildDonorAcceptedEmail({
         <p style="margin:4px 0; color:#111827;"><strong>Donor Email:</strong> <a href="mailto:${escapeHtml(donorEmail)}" style="color:#d91e36; font-weight:600;">${escapeHtml(donorEmail)}</a></p>
         ${donorPhone ? `<p style="margin:4px 0; color:#111827;"><strong>Donor Phone:</strong> ${escapeHtml(donorPhone)}</p>` : ''}
       </div>
-      <p style="color:#4b5563; font-size:14px;">Please reach out directly via email to coordinate the donation.</p>
-      <p style="color:#6b7280; font-size:12px;">Request tracker: <a href="${trackingUrl}" style="color:#d91e36;">${trackingUrl}</a></p>
+      <p style="color:#4b5563; font-size:14px;">Please reach out directly via email to coordinate the donation. Once you receive blood, visit Track Request with your email to confirm &amp; reward the donor.</p>
+      <p style="color:#6b7280; font-size:12px;">Track requests: <a href="${trackingUrl}" style="color:#d91e36;">${trackingUrl}</a></p>
+    </div>
+  `;
+  return { subject, text, html };
+}
+
+export function buildEmailAuthOtpEmail({ purposeLabel, otp, expiresInSeconds = 60 }) {
+  const subject = `${otp} is your redBank ${purposeLabel} Verification Code`;
+  const text = `Hi,\n\nYour 6-digit OTP to access redBank ${purposeLabel} is: ${otp}\nThis code expires in ${expiresInSeconds} seconds (1 minute).\n\n— redBank`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #f1d5d9; border-radius: 12px; background: #ffffff;">
+      <div style="margin-bottom: 16px;">
+        <span style="display:inline-block; background:#e83d46; color:#fff; font-weight:700; padding:6px 12px; border-radius:8px;">redBank</span>
+      </div>
+      <h2 style="color: #111827; margin: 0 0 10px;">Verify your email for ${escapeHtml(purposeLabel)}</h2>
+      <p style="color: #374151; line-height: 1.6;">
+        Enter this 6-digit OTP on redBank. It expires in <strong>1 minute (${expiresInSeconds} seconds)</strong>:
+      </p>
+      <div style="margin: 22px 0; text-align: center;">
+        <div style="display:inline-block; background:#fff3f2; border:2px dashed #e83d46; color:#e83d46; font-size:32px; font-weight:800; letter-spacing:8px; padding:14px 28px; border-radius:12px;">
+          ${escapeHtml(otp)}
+        </div>
+      </div>
+      <p style="color: #6b7280; font-size: 12px;">If you did not request this code, you can ignore this email.</p>
+    </div>
+  `;
+  return { subject, text, html };
+}
+
+export function buildDonationClaimEmail({ requesterName, donorName, bloodGroup, hospitalOrLocation, trackUrl }) {
+  const subject = `${donorName} marked your ${bloodGroup} blood donation complete — please approve points`;
+  const text = `Hi ${requesterName},\n\n${donorName} (${bloodGroup}) has marked your blood request at ${hospitalOrLocation} as donated and requested reward approval.\n\nPlease open Track Request and verify with your email OTP to confirm you received blood and award their points:\n${trackUrl}\n\n— redBank`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #f1d5d9; border-radius: 12px; background: #ffffff;">
+      <div style="margin-bottom: 16px;">
+        <span style="display:inline-block; background:#e83d46; color:#fff; font-weight:700; padding:6px 12px; border-radius:8px;">redBank</span>
+      </div>
+      <h2 style="color:#111827; margin:0 0 10px;">Confirm blood received &amp; reward ${escapeHtml(donorName)}</h2>
+      <p style="color:#374151; line-height:1.6;">
+        Hi <strong>${escapeHtml(requesterName)}</strong>, donor <strong>${escapeHtml(donorName)}</strong> (${escapeHtml(bloodGroup)}) marked your request at <strong>${escapeHtml(hospitalOrLocation)}</strong> as donated.
+      </p>
+      <p style="color:#374151; line-height:1.6;">
+        Open <strong>Track Request</strong> and confirm blood received so they receive their travel &amp; refreshment reward points:
+      </p>
+      <div style="margin: 22px 0;">
+        <a href="${trackUrl}" style="display:inline-block; background:#e83d46; color:#fff; text-decoration:none; font-weight:600; padding:12px 22px; border-radius:8px;">
+          Review &amp; Approve in Track Request
+        </a>
+      </div>
+    </div>
+  `;
+  return { subject, text, html };
+}
+
+export function buildRewardCreditedEmail({ donorName, pointsAwarded, totalPoints, requesterName, hospitalOrLocation, rewardsUrl }) {
+  const subject = `You earned +${pointsAwarded} redBank Reward Points!`;
+  const text = `Hi ${donorName},\n\nThank you for saving a life! ${requesterName} confirmed receiving blood at ${hospitalOrLocation}.\n\nYou earned +${pointsAwarded} Reward Points (Total Balance: ${totalPoints} pts).\nRedeem your points for UPI travel/refreshment reimbursement or partner vouchers at:\n${rewardsUrl}\n\n— redBank`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #bbf7d0; border-radius: 12px; background: #ffffff;">
+      <div style="margin-bottom: 16px;">
+        <span style="display:inline-block; background:#e83d46; color:#fff; font-weight:700; padding:6px 12px; border-radius:8px;">redBank</span>
+        <span style="display:inline-block; margin-left:8px; background:#dcfce7; color:#15803d; font-weight:600; font-size:12px; padding:4px 10px; border-radius:999px;">+${pointsAwarded} Points Credited</span>
+      </div>
+      <h2 style="color:#111827; margin:0 0 10px;">Thank you for donating blood, ${escapeHtml(donorName)}!</h2>
+      <p style="color:#374151; line-height:1.6;">
+        <strong>${escapeHtml(requesterName)}</strong> confirmed receiving your donation for <strong>${escapeHtml(hospitalOrLocation)}</strong>.
+      </p>
+      <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:16px; margin:16px 0;">
+        <p style="margin:4px 0; color:#111827;"><strong>Points Earned:</strong> +${pointsAwarded} pts</p>
+        <p style="margin:4px 0; color:#111827;"><strong>New Total Balance:</strong> ${totalPoints} pts</p>
+      </div>
+      <div style="margin: 20px 0;">
+        <a href="${rewardsUrl}" style="display:inline-block; background:#16a34a; color:#fff; text-decoration:none; font-weight:600; padding:12px 22px; border-radius:8px;">
+          Redeem Points in Donor Rewards
+        </a>
+      </div>
+    </div>
+  `;
+  return { subject, text, html };
+}
+
+export function buildRewardRedeemedEmail({ donorName, itemTitle, pointsSpent, remainingPoints, referenceCode, category, payoutTarget }) {
+  const subject = `redBank Reward Redeemed: ${itemTitle}`;
+  const text = `Hi ${donorName},\n\nYou redeemed "${itemTitle}" for ${pointsSpent} pts.\nReference / Voucher Code: ${referenceCode}${payoutTarget ? `\nDestination: ${payoutTarget}` : ''}\nRemaining Balance: ${remainingPoints} pts.\n\n— redBank`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #f1d5d9; border-radius: 12px; background: #ffffff;">
+      <div style="margin-bottom: 16px;">
+        <span style="display:inline-block; background:#e83d46; color:#fff; font-weight:700; padding:6px 12px; border-radius:8px;">redBank</span>
+      </div>
+      <h2 style="color:#111827; margin:0 0 10px;">Reward Redemption Confirmed</h2>
+      <p style="color:#374151; line-height:1.6;">Hi <strong>${escapeHtml(donorName)}</strong>, your redemption has been processed:</p>
+      <div style="background:#fff3f2; border:1px solid #f7d2d3; border-radius:10px; padding:16px; margin:16px 0;">
+        <p style="margin:4px 0;"><strong>Reward:</strong> ${escapeHtml(itemTitle)}</p>
+        <p style="margin:4px 0;"><strong>Type:</strong> ${escapeHtml(category)}</p>
+        <p style="margin:4px 0;"><strong>Points Used:</strong> ${pointsSpent} pts</p>
+        ${payoutTarget ? `<p style="margin:4px 0;"><strong>Destination:</strong> ${escapeHtml(payoutTarget)}</p>` : ''}
+        <p style="margin:4px 0;"><strong>Code / Reference:</strong> <code style="font-weight:700; color:#e83d46;">${escapeHtml(referenceCode)}</code></p>
+        <p style="margin:4px 0;"><strong>Remaining Balance:</strong> ${remainingPoints} pts</p>
+      </div>
     </div>
   `;
   return { subject, text, html };

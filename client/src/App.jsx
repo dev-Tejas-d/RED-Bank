@@ -7,6 +7,7 @@ import { NeedBloodPage } from './pages/NeedBloodPage';
 import { BecomeDonorPage } from './pages/BecomeDonorPage';
 import { RespondRequestPage } from './pages/RespondRequestPage';
 import { TrackRequestPage } from './pages/TrackRequestPage';
+import { RewardsPage } from './pages/RewardsPage';
 
 export default function App() {
   return (
@@ -20,7 +21,7 @@ export default function App() {
             <Route path="/become-donor" element={<BecomeDonorPage />} />
             <Route path="/respond/:responseToken" element={<RespondRequestPage />} />
             <Route path="/track" element={<TrackRequestPage />} />
-            <Route path="/track/:trackingToken" element={<TrackRequestPage />} />
+            <Route path="/rewards" element={<RewardsPage />} />
           </Routes>
         </main>
         <Footer />

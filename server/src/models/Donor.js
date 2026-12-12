@@ -70,6 +70,16 @@ const donorSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    rewardPoints: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    totalDonations: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
     timestamps: true,
@@ -79,11 +89,19 @@ const donorSchema = new mongoose.Schema(
 donorSchema.index({ location: '2dsphere' });
 donorSchema.index({ bloodGroup: 1, isVerified: 1, availabilityStatus: 1 });
 
+export function getDonorTier(totalDonations = 0) {
+  if (totalDonations >= 5) return 'Gold Lifesaver';
+  if (totalDonations >= 3) return 'Silver Lifesaver';
+  if (totalDonations >= 1) return 'Bronze Lifesaver';
+  return 'Verified Donor';
+}
+
 /**
  * Returns strictly public donor fields.
  * Contact details (email, phone) are NEVER included here.
  */
 donorSchema.methods.toPublicProfile = function toPublicProfile(distanceKm = null) {
+  const donations = this.totalDonations || 0;
   return {
     id: this._id.toString(),
     name: this.name,
@@ -93,6 +111,8 @@ donorSchema.methods.toPublicProfile = function toPublicProfile(distanceKm = null
     availabilityStatus: this.availabilityStatus,
     isVerified: this.isVerified,
     lastDonated: this.lastDonated,
+    totalDonations: donations,
+    tier: getDonorTier(donations),
     distanceKm: distanceKm !== null ? Number(distanceKm.toFixed(1)) : null,
     contactHidden: true,
   };
