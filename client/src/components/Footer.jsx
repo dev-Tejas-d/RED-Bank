@@ -1,36 +1,51 @@
-import { Droplet, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="footer">
-      <div
-        className="container"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 16,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <Droplet size={18} color="#d91e36" fill="#d91e36" />
-          <strong>redBank</strong>
-          <span>• Privacy-first blood donor matching without login barriers.</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <ShieldCheck size={16} color="#15803d" />
-            Donor contact stays hidden until consent
-          </span>
-          <Link to="/need-blood" style={{ color: '#d91e36', fontWeight: 600 }}>
-            Need Blood
+    <footer className="site-footer" id="contact">
+      <div className="container footer-grid">
+        <div>
+          <Link className="brand footer-brand" to="/">
+            <span className="brand-mark" aria-hidden="true">
+              <span>✦</span>
+            </span>
+            <span>
+              red<span>Bank</span>
+            </span>
           </Link>
-          <Link to="/become-donor" style={{ color: '#d91e36', fontWeight: 600 }}>
-            Become a Donor
-          </Link>
+          <p>
+            Bringing people together
+            <br />
+            through the power of giving — with
+            <br />
+            privacy-first donor consent.
+          </p>
         </div>
+
+        <div>
+          <strong>Explore</strong>
+          <a href="/#about">About us</a>
+          <a href="/#how-it-works">How it works</a>
+          <a href="/#impact">Our impact</a>
+        </div>
+
+        <div>
+          <strong>Get involved</strong>
+          <Link to="/become-donor">Become a donor</Link>
+          <Link to="/need-blood">Need blood</Link>
+          <Link to="/track">Track request</Link>
+        </div>
+
+        <div className="footer-note">
+          A drop of kindness
+          <br />
+          can create a wave of hope. <span>♥</span>
+        </div>
+      </div>
+
+      <div className="container copyright">
+        <span>© 2026 redBank. Privacy-first MERN blood network.</span>
+        <span>Donor contact stays hidden until consent.</span>
       </div>
     </footer>
   );

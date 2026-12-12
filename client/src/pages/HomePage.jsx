@@ -1,19 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  CheckCircle2,
-  Droplet,
-  HeartHandshake,
-  Lock,
-  Mail,
-  MapPin,
-  Search,
-  ShieldCheck,
-} from 'lucide-react';
 import { api, BLOOD_GROUPS } from '../api';
 
-const QUICK_CITIES = ['Bengaluru', 'Mumbai', 'New Delhi', 'Hyderabad'];
+const QUICK_CITIES = ['Bengaluru', 'Mumbai', 'Navi Mumbai', 'New Delhi'];
 
 export function HomePage() {
   const navigate = useNavigate();
@@ -41,249 +30,254 @@ export function HomePage() {
       {/* Hero Section */}
       <section className="hero">
         <div className="container hero-grid">
-          <div>
-            <span className="badge badge-crimson">
-              <ShieldCheck size={14} /> Zero Login • Privacy-First Blood Network
-            </span>
-            <h1 className="hero-title">
-              Find Verified Blood Donors Near You in <span className="brand-accent">Seconds</span>.
+          <div className="hero-copy">
+            <div className="eyebrow">
+              <span className="eyebrow-dot" /> Zero login • Privacy-first blood network
+            </div>
+            <h1>
+              Connecting
+              <br />
+              <em>lifesavers,</em>
+              <br />
+              one drop at a time.
             </h1>
-            <p className="hero-subtitle">
-              redBank connects people in urgent need with nearby verified blood donors via instant email alerts —
-              while keeping donor contact details completely private until they say <strong>Yes</strong>.
+            <p className="hero-lead">
+              When every second matters, finding the right blood donor should be simple. redBank connects donors and
+              people in need via instant email alerts — keeping donor contacts hidden until they say Yes.
             </p>
-
-            <div className="hero-cta-row">
-              <Link to="/need-blood" className="btn btn-primary btn-lg">
-                <Search size={18} />
-                <span>Need Blood Now</span>
+            <div className="hero-actions">
+              <Link className="btn btn-primary" to="/become-donor">
+                Become a donor <span>→</span>
               </Link>
-              <Link to="/become-donor" className="btn btn-secondary btn-lg">
-                <HeartHandshake size={18} />
-                <span>Become a Donor</span>
+              <Link className="btn btn-text" to="/need-blood">
+                I need blood <span>↗</span>
               </Link>
             </div>
-
-            <div className="stats-row">
-              <div className="stat-box">
-                <div className="stat-value">{stats.verifiedDonors}</div>
-                <div className="stat-label">Verified Donors</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-value">{stats.citiesCovered}</div>
-                <div className="stat-label">Cities Active</div>
-              </div>
-              <div className="stat-box">
-                <div className="stat-value">{stats.livesConnected}</div>
-                <div className="stat-label">Requests Accepted</div>
-              </div>
+            <div className="hero-note">
+              <span className="mini-avatars">
+                <b>+</b>
+                <b>♥</b>
+                <b>+</b>
+              </span>
+              <span>
+                Small act. <strong>Big impact.</strong>
+              </span>
             </div>
           </div>
 
-          {/* Quick Search Panel */}
-          <div className="card hero-panel">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <Droplet size={20} color="#d91e36" fill="#d91e36" />
-              <h2 style={{ fontSize: '1.25rem' }}>Quick Donor Lookup</h2>
+          <div className="hero-art">
+            <div className="art-blob" />
+            <div className="floating-card card-top">
+              <span className="float-icon">♥</span>
+              <span>
+                <strong>Be someone&apos;s hero</strong>
+                <small>OTP-verified donors nearby</small>
+              </span>
             </div>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: '0 0 18px' }}>
-              No sign-up required. Enter your city or area to see the nearest verified donors.
+            <img className="hero-illustration" src="/assets/hero-donation.svg" alt="Illustration of a person donating blood" />
+            <div className="floating-card card-bottom">
+              <span className="pulse-icon">⌖</span>
+              <span>
+                <strong>Privacy protected</strong>
+                <small>Contact revealed only on Yes</small>
+              </span>
+            </div>
+            <span className="decor decor-one">✳</span>
+            <span className="decor decor-two">✦</span>
+          </div>
+        </div>
+
+        <div className="hero-bottom container">
+          <span>DONATE BLOOD. SHARE HOPE.</span>
+          <span className="hero-line" />
+          <span>ONE COMMUNITY, MANY LIVES.</span>
+        </div>
+      </section>
+
+      {/* Quick Feature Strip */}
+      <section className="quick-strip" id="about">
+        <div className="container quick-grid">
+          <div>
+            <span className="quick-icon">♥</span>
+            <div>
+              <strong>Zero login barrier</strong>
+              <small>Search or register in seconds</small>
+            </div>
+          </div>
+          <div>
+            <span className="quick-icon">⌖</span>
+            <div>
+              <strong>Location aware</strong>
+              <small>Nearest donors sorted by distance</small>
+            </div>
+          </div>
+          <div>
+            <span className="quick-icon">🔒</span>
+            <div>
+              <strong>Consent first</strong>
+              <small>Donor email stays hidden until Yes</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Find Donor Quick Panel */}
+      <section className="section find-section" id="find-donor">
+        <div className="container find-grid">
+          <div>
+            <div className="section-kicker">FIND THE HELP YOU NEED</div>
+            <h2>
+              Every moment matters.
+              <br />
+              <em>Let&apos;s find a match.</em>
+            </h2>
+            <p className="muted">
+              Enter your city, area, or use GPS to view verified donors sorted by distance. Send an email alert in one
+              click — once the donor accepts, you receive their contact details automatically.
             </p>
+          </div>
 
-            <form onSubmit={handleQuickSearch} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="field">
-                <label htmlFor="hero-location">Your City or Area</label>
-                <div style={{ position: 'relative' }}>
-                  <MapPin
-                    size={16}
-                    color="#7a7075"
-                    style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
-                  />
-                  <input
-                    id="hero-location"
-                    className="input"
-                    style={{ paddingLeft: 36 }}
-                    placeholder="e.g. Indiranagar, Bengaluru or Mumbai"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                  />
-                </div>
-                <div className="city-chips">
-                  {QUICK_CITIES.map((city) => (
-                    <button
-                      key={city}
-                      type="button"
-                      className={`chip ${location === city ? 'active' : ''}`}
-                      onClick={() => setLocation(city)}
-                    >
-                      {city}
-                    </button>
-                  ))}
-                </div>
-              </div>
+          <form className="search-panel" onSubmit={handleQuickSearch}>
+            <label htmlFor="bloodGroup">Blood group needed (optional)</label>
+            <select id="bloodGroup" value={bloodGroup} onChange={(e) => setBloodGroup(e.target.value)}>
+              <option value="">All blood groups</option>
+              {BLOOD_GROUPS.map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
+                </option>
+              ))}
+            </select>
 
-              <div className="field">
-                <label htmlFor="hero-blood-group">Blood Group Needed (Optional)</label>
-                <select
-                  id="hero-blood-group"
-                  className="select"
-                  value={bloodGroup}
-                  onChange={(e) => setBloodGroup(e.target.value)}
+            <label htmlFor="city">Your city or area</label>
+            <input
+              id="city"
+              type="text"
+              placeholder="e.g. Navi Mumbai, Bengaluru"
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
+
+            <div className="city-chips" style={{ marginBottom: 18, marginTop: -6 }}>
+              {QUICK_CITIES.map((city) => (
+                <button
+                  key={city}
+                  type="button"
+                  className={`chip ${location === city ? 'active' : ''}`}
+                  onClick={() => setLocation(city)}
                 >
-                  <option value="">All Blood Groups</option>
-                  {BLOOD_GROUPS.map((bg) => (
-                    <option key={bg} value={bg}>
-                      {bg}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                  {city}
+                </button>
+              ))}
+            </div>
 
-              <button type="submit" className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-                <span>Find Nearest Donors</span>
-                <ArrowRight size={18} />
-              </button>
-            </form>
-          </div>
+            <button className="btn btn-primary btn-full" type="submit">
+              Search donors <span>→</span>
+            </button>
+            <p className="form-hint">
+              No account needed. For life-threatening emergencies, also contact a licensed hospital or blood bank.
+            </p>
+          </form>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="section">
+      {/* How redBank Works */}
+      <section className="section steps-section" id="how-it-works">
         <div className="container">
-          <div className="section-header">
-            <span className="badge badge-crimson" style={{ marginBottom: 10 }}>
-              Simple Two-Sided Flow
-            </span>
-            <h2>How redBank Works</h2>
-            <p>Designed for emergencies: zero accounts to remember, instant email alerts, and strict donor privacy.</p>
+          <div className="section-heading centered">
+            <div className="section-kicker">HOW REDBANK WORKS</div>
+            <h2>
+              Three steps. <em>One powerful impact.</em>
+            </h2>
+            <p className="muted">Designed for urgent requests with strict donor privacy.</p>
           </div>
 
-          <div className="two-col">
-            <div className="card" style={{ padding: 28 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <span className="badge badge-crimson">Scenario 1</span>
-                <h3 style={{ fontSize: '1.25rem' }}>You Need Blood</h3>
-              </div>
-              <div className="step-list">
-                <div className="step-item">
-                  <span className="step-num">1</span>
-                  <div>
-                    <strong>Enter Your Location</strong>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                      Search by city, area, or GPS to view the nearest verified donors with their blood group and distance.
-                    </div>
-                  </div>
-                </div>
-                <div className="step-item">
-                  <span className="step-num">2</span>
-                  <div>
-                    <strong>Send an Email Request</strong>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                      Click <em>Contact</em> on a donor and share your email & hospital details. Donor contacts stay hidden.
-                    </div>
-                  </div>
-                </div>
-                <div className="step-item">
-                  <span className="step-num">3</span>
-                  <div>
-                    <strong>Get Donor Contact on Approval</strong>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                      Once the donor clicks <strong>Yes</strong> in their email, you immediately receive their contact details.
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div style={{ marginTop: 22 }}>
-                <Link to="/need-blood" className="btn btn-primary">
-                  <Search size={16} />
-                  <span>Find Blood Donors</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: 28 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                <span className="badge badge-green">Scenario 2</span>
-                <h3 style={{ fontSize: '1.25rem' }}>Become a Donor</h3>
-              </div>
-              <div className="step-list">
-                <div className="step-item">
-                  <span className="step-num">1</span>
-                  <div>
-                    <strong>Register & Verify Your Email (OTP)</strong>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                      Enter your name, blood group, location, and email, then verify the 6-digit OTP sent to your inbox.
-                    </div>
-                  </div>
-                </div>
-                <div className="step-item">
-                  <span className="step-num">2</span>
-                  <div>
-                    <strong>Your Contact Stays Protected</strong>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                      Requesters only see your name, blood group, area, and distance — never your email or phone number.
-                    </div>
-                  </div>
-                </div>
-                <div className="step-item">
-                  <span className="step-num">3</span>
-                  <div>
-                    <strong>Respond When Needed</strong>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                      Receive email alerts when blood is needed nearby and choose <strong>Yes</strong> or <strong>No</strong> in one click.
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div style={{ marginTop: 22 }}>
-                <Link to="/become-donor" className="btn btn-secondary">
-                  <HeartHandshake size={16} />
-                  <span>Register as a Donor</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Privacy Guarantee Strip */}
-      <section className="section" style={{ paddingTop: 10 }}>
-        <div className="container">
-          <div
-            className="card"
-            style={{
-              padding: 28,
-              background: 'linear-gradient(120deg, #fff5f6 0%, #ffffff 100%)',
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 20,
-            }}
-          >
-            <div style={{ maxWidth: 660 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--crimson)', fontWeight: 700 }}>
-                <Lock size={18} />
-                <span>Consent-First Contact Reveal</span>
-              </div>
-              <h3 style={{ fontSize: '1.35rem', margin: '6px 0 8px' }}>
-                No public phone books. Donors stay in control.
-              </h3>
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                Until a donor actively confirms they are available to donate, their email address and phone number are
-                never returned by the API or shown in the browser.
+          <div className="steps-grid">
+            <article className="step-card">
+              <span className="step-number">01</span>
+              <div className="step-icon">♙</div>
+              <h3>Register &amp; verify OTP</h3>
+              <p>
+                Donors sign up with their blood group, location (or GPS auto-fill), and verify via a 6-digit email OTP.
               </p>
-            </div>
-            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <span className="badge badge-green">
-                <CheckCircle2 size={14} /> Verified Emails Only
-              </span>
-              <span className="badge badge-crimson">
-                <Mail size={14} /> Instant Email Bridge
-              </span>
-            </div>
+            </article>
+
+            <article className="step-card">
+              <span className="step-number">02</span>
+              <div className="step-icon">⌖</div>
+              <h3>Find nearest donors</h3>
+              <p>
+                Requesters search by location to see verified nearby donors — while donor emails &amp; phones stay locked.
+              </p>
+            </article>
+
+            <article className="step-card">
+              <span className="step-number">03</span>
+              <div className="step-icon">♡</div>
+              <h3>Consent reveals contact</h3>
+              <p>
+                Clicking Contact emails the donor. Only when they reply <strong>Yes</strong> are their contact details shared.
+              </p>
+            </article>
           </div>
+        </div>
+      </section>
+
+      {/* Live Impact Strip */}
+      <section className="impact-section" id="impact">
+        <div className="container impact-grid">
+          <div>
+            <div className="section-kicker light">THE POWER OF GIVING</div>
+            <h2>
+              One donation.
+              <br />
+              <em>Many possibilities.</em>
+            </h2>
+            <p>Every verified donor on redBank is ready to receive nearby email alerts without exposing personal contact info.</p>
+          </div>
+
+          <div className="impact-stat">
+            <strong>{String(stats.verifiedDonors).padStart(2, '0')}</strong>
+            <span>
+              Verified donors
+              <br />
+              ready across cities
+            </span>
+          </div>
+          <div className="impact-stat">
+            <strong>{String(stats.citiesCovered).padStart(2, '0')}</strong>
+            <span>
+              Active cities
+              <br />
+              with nearby matching
+            </span>
+          </div>
+          <div className="impact-stat">
+            <strong>{String(stats.livesConnected).padStart(2, '0')}</strong>
+            <span>
+              Requests accepted
+              <br />
+              via donor consent
+            </span>
+          </div>
+        </div>
+        <div className="impact-disclaimer container">Live metrics from the redBank database.</div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="cta-section">
+        <div className="container cta-box">
+          <div>
+            <div className="section-kicker">YOUR NEXT STEP COULD SAVE A LIFE</div>
+            <h2>
+              Be the reason someone
+              <br />
+              gets a <em>second chance.</em>
+            </h2>
+          </div>
+          <Link className="btn btn-primary" to="/become-donor">
+            Enroll as a donor <span>→</span>
+          </Link>
+          <span className="cta-heart">♥</span>
         </div>
       </section>
     </>

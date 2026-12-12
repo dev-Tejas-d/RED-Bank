@@ -69,11 +69,11 @@ export function DemoOutboxDrawer() {
           <div
             style={{
               padding: '14px 16px',
-              borderBottom: '1px solid var(--border)',
+              borderBottom: '1px solid #ececef',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              background: '#141115',
+              background: '#20232a',
               color: '#fff',
             }}
           >
@@ -119,7 +119,7 @@ export function DemoOutboxDrawer() {
 
           <div style={{ overflowY: 'auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
             {emails.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+              <div style={{ textAlign: 'center', padding: '24px 12px', color: 'var(--muted)', fontSize: '0.9rem' }}>
                 No emails sent yet. Register a donor or contact a donor to inspect the emails here!
               </div>
             ) : (
@@ -127,27 +127,27 @@ export function DemoOutboxDrawer() {
                 <div
                   key={email.id}
                   style={{
-                    border: '1px solid var(--border)',
+                    border: '1px solid #ececef',
                     borderRadius: 12,
                     padding: 12,
-                    background: 'var(--bg)',
+                    background: '#fff8f7',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
                     <span className="badge badge-crimson">{email.meta?.type || 'email'}</span>
-                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+                    <span style={{ fontSize: '0.74rem', color: 'var(--muted)' }}>
                       {new Date(email.sentAt).toLocaleTimeString()}
                     </span>
                   </div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: 4 }}>{email.subject}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 8 }}>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--muted)', marginBottom: 8 }}>
                     <strong>To:</strong> {email.to}
                   </div>
                   {email.meta?.otp && (
                     <div
                       style={{
-                        background: '#fff0f2',
-                        border: '1px dashed #d91e36',
+                        background: '#fff0ef',
+                        border: '1px dashed var(--red)',
                         borderRadius: 8,
                         padding: '8px 12px',
                         marginBottom: 8,
@@ -157,7 +157,7 @@ export function DemoOutboxDrawer() {
                       }}
                     >
                       <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>Verification OTP:</span>
-                      <strong style={{ fontSize: '1.15rem', letterSpacing: 3, color: '#d91e36' }}>
+                      <strong style={{ fontSize: '1.15rem', letterSpacing: 3, color: 'var(--red)' }}>
                         {email.meta.otp}
                       </strong>
                     </div>
@@ -168,7 +168,7 @@ export function DemoOutboxDrawer() {
                       fontFamily: 'inherit',
                       fontSize: '0.8rem',
                       background: '#fff',
-                      border: '1px solid var(--border)',
+                      border: '1px solid #ececef',
                       borderRadius: 8,
                       padding: 10,
                       margin: '0 0 10px',
@@ -195,7 +195,7 @@ export function DemoOutboxDrawer() {
                         href={email.meta.previewUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="btn btn-sm btn-secondary"
+                        className="btn btn-sm btn-outline"
                       >
                         <ExternalLink size={14} />
                         <span>Ethereal Preview</span>

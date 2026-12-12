@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 42">
+  <path
+    d="M19 0 C10 0 0 8 0 19 C0 30 19 42 19 42 C19 42 38 30 38 19 C38 8 28 0 19 0 Z"
+    fill="#e83d46"
+  />
+  <path
+    d="M19 10 L21.4 16.6 L28 19 L21.4 21.4 L19 28 L16.6 21.4 L10 19 L16.6 16.6 Z"
+    fill="#ffffff"
+  />
+</svg>

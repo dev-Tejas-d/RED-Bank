@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { api, BLOOD_GROUPS } from '../api';
 
-const QUICK_CITIES = ['Bengaluru', 'Mumbai', 'New Delhi', 'Hyderabad'];
+const QUICK_CITIES = ['Bengaluru', 'Mumbai', 'Navi Mumbai', 'New Delhi'];
 
 export function NeedBloodPage() {
   const [searchParams] = useSearchParams();
@@ -103,125 +103,123 @@ export function NeedBloodPage() {
   }
 
   return (
-    <div className="container" style={{ paddingTop: 34, paddingBottom: 50 }}>
-      <div style={{ marginBottom: 22 }}>
-        <span className="badge badge-crimson" style={{ marginBottom: 8 }}>
-          <Search size={13} /> Need Blood • No Login Required
-        </span>
-        <h1 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.35rem)', marginBottom: 8 }}>
-          Find Nearest Verified Blood Donors
-        </h1>
-        <p style={{ color: 'var(--text-muted)', margin: 0, maxWidth: 680 }}>
-          Enter your location to see nearby donors sorted by distance. Donor contact details stay locked until the
-          donor accepts your email request.
-        </p>
-      </div>
+    <div className="page-shell">
+      <div className="container">
+        <div style={{ marginBottom: 24 }}>
+          <div className="section-kicker">NEED BLOOD • NO LOGIN REQUIRED</div>
+          <h1 className="page-title">
+            Find nearest <em>verified donors</em>
+          </h1>
+          <p className="muted" style={{ maxWidth: 660, margin: 0 }}>
+            Enter your location to see nearby donors sorted by distance. Donor contact details stay locked until the
+            donor accepts your email request.
+          </p>
+        </div>
 
-      {/* Search Filters */}
-      <form onSubmit={handleSearchSubmit} className="card search-bar-card">
-        <div className="search-controls">
-          <div className="field">
-            <label htmlFor="search-location">Your Location (City or Area)</label>
-            <div style={{ display: 'flex', gap: 8 }}>
-              <input
-                id="search-location"
-                className="input"
-                placeholder="e.g. Bengaluru, Indiranagar, Mumbai..."
-                value={location}
-                onChange={(e) => {
-                  setLocation(e.target.value);
-                  setCoords({ lat: '', lng: '' });
-                }}
-              />
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={handleUseMyLocation}
-                disabled={locating}
-                title="Use my current GPS location"
-                style={{ flexShrink: 0 }}
-              >
-                <Crosshair size={16} />
-                <span>{locating ? 'Locating...' : 'GPS'}</span>
-              </button>
+        {/* Search Filters */}
+        <form onSubmit={handleSearchSubmit} className="card search-bar-card">
+          <div className="search-controls">
+            <div className="field">
+              <label htmlFor="search-location">Your Location (City or Area)</label>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <input
+                  id="search-location"
+                  placeholder="e.g. Navi Mumbai, Bengaluru, Panvel..."
+                  value={location}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setCoords({ lat: '', lng: '' });
+                  }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={handleUseMyLocation}
+                  disabled={locating}
+                  title="Use my current GPS location"
+                  style={{ height: 48, flexShrink: 0 }}
+                >
+                  <Crosshair size={16} />
+                  <span>{locating ? 'Locating...' : 'GPS'}</span>
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="field">
-            <label htmlFor="search-blood-group">Blood Group Needed</label>
-            <select
-              id="search-blood-group"
-              className="select"
-              value={bloodGroup}
-              onChange={(e) => setBloodGroup(e.target.value)}
-            >
-              <option value="">Any Blood Group</option>
-              {BLOOD_GROUPS.map((bg) => (
-                <option key={bg} value={bg}>
-                  {bg}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="field">
-            <label htmlFor="search-radius">Max Radius</label>
-            <select
-              id="search-radius"
-              className="select"
-              value={radiusKm}
-              onChange={(e) => setRadiusKm(e.target.value)}
-            >
-              <option value="15">Within 15 km</option>
-              <option value="50">Within 50 km</option>
-              <option value="200">Within 200 km</option>
-              <option value="5000">All Cities</option>
-            </select>
-          </div>
-
-          <button type="submit" className="btn btn-primary" disabled={loading} style={{ height: 44 }}>
-            <Search size={16} />
-            <span>{loading ? 'Searching...' : 'Search'}</span>
-          </button>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            marginTop: 14,
-            paddingTop: 12,
-            borderTop: '1px solid var(--border)',
-          }}
-        >
-          <div className="city-chips" style={{ marginTop: 0 }}>
-            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', alignSelf: 'center' }}>Quick cities:</span>
-            {QUICK_CITIES.map((city) => (
-              <button
-                key={city}
-                type="button"
-                className={`chip ${location === city ? 'active' : ''}`}
-                onClick={() => handleQuickCity(city)}
+            <div className="field">
+              <label htmlFor="search-blood-group">Blood Group Needed</label>
+              <select
+                id="search-blood-group"
+                value={bloodGroup}
+                onChange={(e) => setBloodGroup(e.target.value)}
               >
-                {city}
-              </button>
-            ))}
+                <option value="">Any Blood Group</option>
+                {BLOOD_GROUPS.map((bg) => (
+                  <option key={bg} value={bg}>
+                    {bg}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="search-radius">Max Radius</label>
+              <select
+                id="search-radius"
+                value={radiusKm}
+                onChange={(e) => setRadiusKm(e.target.value)}
+              >
+                <option value="15">Within 15 km</option>
+                <option value="50">Within 50 km</option>
+                <option value="200">Within 200 km</option>
+                <option value="5000">All Cities</option>
+              </select>
+            </div>
+
+            <button type="submit" className="btn btn-primary" disabled={loading} style={{ height: 48 }}>
+              <Search size={16} />
+              <span>{loading ? 'Searching...' : 'Search'}</span>
+            </button>
           </div>
 
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: '0.86rem', cursor: 'pointer' }}>
-            <input
-              type="checkbox"
-              checked={compatible}
-              onChange={(e) => setCompatible(e.target.checked)}
-              style={{ accentColor: '#d91e36' }}
-            />
-            <span>Include medically compatible donor blood groups</span>
-          </label>
-        </div>
-      </form>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: 12,
+              marginTop: 16,
+              paddingTop: 14,
+              borderTop: '1px solid #f0f0f1',
+            }}
+          >
+            <div className="city-chips">
+              <span style={{ fontSize: 12, color: 'var(--muted)', alignSelf: 'center', fontWeight: 600 }}>
+                Quick cities:
+              </span>
+              {QUICK_CITIES.map((city) => (
+                <button
+                  key={city}
+                  type="button"
+                  className={`chip ${location === city ? 'active' : ''}`}
+                  onClick={() => handleQuickCity(city)}
+                >
+                  {city}
+                </button>
+              ))}
+            </div>
+
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={compatible}
+                onChange={(e) => setCompatible(e.target.checked)}
+                style={{ accentColor: 'var(--red)' }}
+              />
+              <span>Include medically compatible donor blood groups</span>
+            </label>
+          </div>
+        </form>
 
       {error && (
         <div className="alert alert-error" style={{ marginBottom: 20 }}>
@@ -275,7 +273,7 @@ export function NeedBloodPage() {
             : `${donors.length} verified donor${donors.length === 1 ? '' : 's'} found`}
           {searchCenter?.label ? ` near ${searchCenter.label}` : ''}
         </div>
-        <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ fontSize: 13, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
           <Lock size={14} /> Donor emails are hidden until they accept your request
         </div>
       </div>
@@ -283,13 +281,13 @@ export function NeedBloodPage() {
       {/* Donor Cards */}
       {!loading && donors.length === 0 ? (
         <div className="card" style={{ padding: 36, textAlign: 'center' }}>
-          <h3 style={{ marginBottom: 8 }}>No matching donors in this radius</h3>
-          <p style={{ color: 'var(--text-muted)', maxWidth: 480, margin: '0 auto 18px' }}>
+          <h3 style={{ margin: '0 0 8px' }}>No matching donors in this radius</h3>
+          <p className="muted" style={{ maxWidth: 480, margin: '0 auto 18px' }}>
             Try widening your radius to 200 km / All Cities, enabling compatible blood groups, or searching another city.
           </p>
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-outline"
             onClick={() => {
               setRadiusKm('5000');
               setCompatible(true);
@@ -364,6 +362,7 @@ export function NeedBloodPage() {
           }}
         />
       )}
+      </div>
     </div>
   );
 }
@@ -429,13 +428,14 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="two-col" style={{ gap: 12 }}>
+        <form onSubmit={handleSubmit}>
+          <div className="form-grid">
             <div className="field">
-              <label htmlFor="req-name">Your Name *</label>
+              <label htmlFor="req-name">
+                Your Name <b>*</b>
+              </label>
               <input
                 id="req-name"
-                className="input"
                 required
                 placeholder="e.g. Riya Patel"
                 value={form.requesterName}
@@ -443,11 +443,12 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
               />
             </div>
             <div className="field">
-              <label htmlFor="req-email">Your Email * (for donor reply)</label>
+              <label htmlFor="req-email">
+                Your Email <b>*</b> (for donor reply)
+              </label>
               <input
                 id="req-email"
                 type="email"
-                className="input"
                 required
                 placeholder="you@example.com"
                 value={form.requesterEmail}
@@ -456,22 +457,22 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
             </div>
           </div>
 
-          <div className="two-col" style={{ gap: 12 }}>
+          <div className="form-grid">
             <div className="field">
               <label htmlFor="req-phone">Your Phone (Optional)</label>
               <input
                 id="req-phone"
-                className="input"
                 placeholder="+91 98..."
                 value={form.requesterPhone}
                 onChange={(e) => setForm({ ...form, requesterPhone: e.target.value })}
               />
             </div>
             <div className="field">
-              <label htmlFor="req-blood">Blood Group Needed *</label>
+              <label htmlFor="req-blood">
+                Blood Group Needed <b>*</b>
+              </label>
               <select
                 id="req-blood"
-                className="select"
                 value={form.bloodGroupNeeded}
                 onChange={(e) => setForm({ ...form, bloodGroupNeeded: e.target.value })}
               >
@@ -484,12 +485,11 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
             </div>
           </div>
 
-          <div className="two-col" style={{ gap: 12 }}>
+          <div className="form-grid">
             <div className="field">
               <label htmlFor="req-urgency">Urgency</label>
               <select
                 id="req-urgency"
-                className="select"
                 value={form.urgency}
                 onChange={(e) => setForm({ ...form, urgency: e.target.value })}
               >
@@ -505,7 +505,6 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
                 type="number"
                 min={1}
                 max={10}
-                className="input"
                 value={form.unitsNeeded}
                 onChange={(e) => setForm({ ...form, unitsNeeded: Number(e.target.value) })}
               />
@@ -513,10 +512,11 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
           </div>
 
           <div className="field">
-            <label htmlFor="req-hospital">Hospital / Location *</label>
+            <label htmlFor="req-hospital">
+              Hospital / Location <b>*</b>
+            </label>
             <input
               id="req-hospital"
-              className="input"
               required
               placeholder="e.g. Manipal Hospital, Old Airport Road"
               value={form.hospitalOrLocation}
@@ -529,7 +529,6 @@ function ContactDonorModal({ donor, defaultBloodGroup, defaultLocation, onClose,
             <textarea
               id="req-msg"
               rows={2}
-              className="textarea"
               placeholder="Any helpful timing or ward details..."
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
